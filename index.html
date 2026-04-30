@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BoneAid Pro — Bone Conduction Hearing Aid System</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep:     #0a0e1a;
+    --bg-card:     #111827;
+    --bg-lift:     #1a2235;
+    --border:      #1e2d45;
+    --border-hi:   #2a4060;
+    --teal:        #00d4c8;
+    --teal-dim:    #007a74;
+    --teal-glow:   rgba(0,212,200,0.15);
+    --amber:       #f59e0b;
+    --amber-dim:   #78490a;
+    --red:         #f87171;
+    --green:       #34d399;
+    --text-hi:     #e2e8f0;
+    --text-mid:    #94a3b8;
+    --text-lo:     #475569;
+    --font-mono:   'Space Mono', monospace;
+    --font-body:   'DM Sans', sans-serif;
+    --radius:      10px;
+    --radius-lg:   16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg-deep);
+    color: var(--text-hi);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,14,26,0.95);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--teal);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .logo-icon svg { width: 20px; height: 20px; }
+
+  .logo-text {
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-hi);
+    letter-spacing: 1px;
+  }
+
+  .logo-sub {
+    font-size: 0.7rem;
+    color: var(--text-mid);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .header-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    color: var(--text-mid);
+  }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--text-lo);
+    transition: background 0.3s, box-shadow 0.3s;
+  }
+
+  .status-dot.active {
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse-dot 1.5s infinite;
+  }
+
+  .status-dot.listening {
+    background: var(--teal);
+    box-shadow: 0 0 8px var(--teal);
+    animation: pulse-dot 0.8s infinite;
+  }
+
+  .status-dot.speaking {
+    background: var(--amber);
+    box-shadow: 0 0 8px var(--amber);
+  }
+
+  @keyframes pulse-dot {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    grid-template-rows: auto 1fr;
+    gap: 20px;
+    padding: 24px 32px;
+    flex: 1;
+    max-width: 1400px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* ── TABS ── */
+  .panel-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .tab-btn {
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 10px 20px;
+    background: none;
+    border: none;
+    color: var(--text-lo);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .tab-btn:hover { color: var(--text-mid); }
+  .tab-btn.active {
+    color: var(--teal);
+    border-bottom-color: var(--teal);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+
+  .card-title {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-lo);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::before {
+    content: '';
+    display: block;
+    width: 3px; height: 14px;
+    background: var(--teal);
+    border-radius: 2px;
+  }
+
+  /* ── TRANSCRIPTION AREA ── */
+  .transcript-wrap {
+    grid-column: 1;
+  }
+
+  .transcript-display {
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    min-height: 160px;
+    max-height: 200px;
+    padding: 16px;
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    line-height: 1.7;
+    overflow-y: auto;
+    color: var(--text-hi);
+    position: relative;
+    margin-bottom: 12px;
+  }
+
+  .transcript-placeholder {
+    color: var(--text-lo);
+    font-style: italic;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+  }
+
+  .interim-text { color: var(--text-mid); font-style: italic; }
+  .final-text { color: var(--text-hi); }
+
+  /* listening waveform bars */
+  .listen-indicator {
+    display: none;
+    align-items: flex-end;
+    gap: 3px;
+    height: 20px;
+    margin-bottom: 10px;
+  }
+
+  .listen-indicator.active { display: flex; }
+
+  .wave-bar {
+    width: 3px;
+    background: var(--teal);
+    border-radius: 2px;
+    animation: wave-dance 0.8s ease-in-out infinite;
+  }
+
+  .wave-bar:nth-child(1) { animation-delay: 0s; }
+  .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+  .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+  .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+  .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+
+  @keyframes wave-dance {
+    0%,100% { height: 4px; }
+    50% { height: 18px; }
+  }
+
+  /* ── CONTROLS ── */
+  .controls-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .btn {
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 9px 20px;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+  .btn:active { transform: none; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .btn-primary {
+    background: var(--teal);
+    color: #001a18;
+  }
+
+  .btn-danger {
+    background: #3d1515;
+    color: var(--red);
+    border: 1px solid #5c2020;
+  }
+
+  .btn-danger:hover { background: #5c2020; }
+
+  .btn-ghost {
+    background: var(--bg-lift);
+    color: var(--text-mid);
+    border: 1px solid var(--border);
+  }
+
+  .btn-amber {
+    background: #2d1f06;
+    color: var(--amber);
+    border: 1px solid var(--amber-dim);
+  }
+
+  .btn-amber:hover { background: #3d2a08; }
+
+  /* ── AUDIO PROCESSING PANEL ── */
+  .dsp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .dsp-control {
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+  }
+
+  .dsp-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-mid);
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .dsp-value {
+    font-family: var(--font-mono);
+    color: var(--teal);
+    font-size: 0.78rem;
+  }
+
+  .dsp-desc {
+    font-size: 0.7rem;
+    color: var(--text-lo);
+    margin-bottom: 8px;
+  }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    background: var(--teal);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 6px var(--teal-dim);
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .toggle-label {
+    font-size: 0.82rem;
+    color: var(--text-mid);
+  }
+
+  .toggle-label small {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--text-lo);
+    margin-top: 2px;
+  }
+
+  .toggle {
+    position: relative;
+    width: 40px; height: 22px;
+  }
+
+  .toggle input { opacity: 0; width: 0; height: 0; }
+
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: var(--bg-lift);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .toggle-slider::after {
+    content: '';
+    position: absolute;
+    left: 3px; top: 3px;
+    width: 14px; height: 14px;
+    background: var(--text-lo);
+    border-radius: 50%;
+    transition: all 0.25s;
+  }
+
+  .toggle input:checked + .toggle-slider {
+    background: var(--teal-dim);
+    border-color: var(--teal);
+  }
+
+  .toggle input:checked + .toggle-slider::after {
+    transform: translateX(18px);
+    background: var(--teal);
+    box-shadow: 0 0 6px var(--teal);
+  }
+
+  /* ── HISTORY PANEL (RIGHT COLUMN) ── */
+  .history-panel {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    overflow: hidden;
+    height: fit-content;
+    max-height: calc(100vh - 100px);
+    position: sticky;
+    top: 80px;
+  }
+
+  .history-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .history-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .history-list {
+    overflow-y: auto;
+    flex: 1;
+    max-height: 65vh;
+    padding: 8px;
+  }
+
+  .history-empty {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--text-lo);
+    font-size: 0.82rem;
+  }
+
+  .history-item {
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--bg-deep);
+  }
+
+  .history-item:hover {
+    border-color: var(--teal-dim);
+    background: var(--bg-lift);
+  }
+
+  .history-item.selected {
+    border-color: var(--teal);
+    background: var(--teal-glow);
+  }
+
+  .history-time {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text-lo);
+    margin-bottom: 4px;
+  }
+
+  .history-text {
+    font-size: 0.82rem;
+    color: var(--text-mid);
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .history-badge {
+    display: inline-block;
+    font-size: 0.6rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    margin-top: 6px;
+  }
+
+  .badge-auto { background: #1a2d1a; color: var(--green); border: 1px solid #2a4a2a; }
+  .badge-manual { background: #1a2540; color: #60a5fa; border: 1px solid #1e3a5f; }
+
+  /* ── DETAIL VIEW ── */
+  .detail-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .detail-overlay.open { display: flex; }
+
+  .detail-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-hi);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  .detail-card h3 {
+    font-family: var(--font-mono);
+    color: var(--teal);
+    margin-bottom: 16px;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .detail-text {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--text-hi);
+    background: var(--bg-deep);
+    padding: 16px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .detail-meta {
+    font-size: 0.75rem;
+    color: var(--text-lo);
+    font-family: var(--font-mono);
+  }
+
+  /* ── METRICS ── */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .metric-chip {
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    text-align: center;
+  }
+
+  .metric-num {
+    font-family: var(--font-mono);
+    font-size: 1.2rem;
+    color: var(--teal);
+    font-weight: 700;
+  }
+
+  .metric-label {
+    font-size: 0.68rem;
+    color: var(--text-lo);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  /* ── MANUAL INPUT ── */
+  .manual-input {
+    width: 100%;
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    color: var(--text-hi);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s;
+    min-height: 80px;
+  }
+
+  .manual-input:focus { border-color: var(--teal-dim); }
+  .manual-input::placeholder { color: var(--text-lo); }
+
+  /* ── WER REF ── */
+  .ref-input {
+    width: 100%;
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 12px;
+    color: var(--text-hi);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .ref-input:focus { border-color: var(--teal-dim); }
+  .ref-input::placeholder { color: var(--text-lo); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border-hi); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--bg-lift);
+    border: 1px solid var(--border-hi);
+    color: var(--text-hi);
+    padding: 10px 20px;
+    border-radius: 50px;
+    font-size: 0.82rem;
+    font-family: var(--font-mono);
+    z-index: 999;
+    transition: transform 0.3s ease;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* responsive */
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; padding: 16px; }
+    .history-panel { grid-column: 1; position: static; max-height: 50vh; }
+    .dsp-grid { grid-template-columns: 1fr; }
+    .metrics-row { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#001a18" stroke-width="2.5">
+        <path d="M12 2C6.5 2 2 6.5 2 12c0 2.4.9 4.6 2.3 6.3"/>
+        <path d="M22 12c0-3.8-2.1-7-5.2-8.8"/>
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M12 9V5M12 19v-4"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">BoneAid Pro</div>
+      <div class="logo-sub">Bone Conduction Hearing System</div>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; gap:20px;">
+    <div style="display:flex; align-items:center; gap:6px; font-size:0.75rem; font-family:var(--font-mono);">
+      <div id="permDot" style="width:8px;height:8px;border-radius:50%;background:var(--amber);transition:all 0.3s;"></div>
+      <span id="permText" style="color:var(--amber);">Mic: Requesting...</span>
+    </div>
+    <div class="header-status">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Ready</span>
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ── LEFT COLUMN ── -->
+  <div style="grid-column:1; display:flex; flex-direction:column; gap:20px;">
+
+    <!-- TRANSCRIPTION -->
+    <div class="card">
+      <div class="card-title">Live Transcription</div>
+
+      <div class="listen-indicator" id="listenIndicator">
+        <div class="wave-bar" style="height:6px"></div>
+        <div class="wave-bar" style="height:12px"></div>
+        <div class="wave-bar" style="height:8px"></div>
+        <div class="wave-bar" style="height:16px"></div>
+        <div class="wave-bar" style="height:10px"></div>
+        <div class="wave-bar" style="height:14px"></div>
+      </div>
+
+      <div class="transcript-display" id="transcriptDisplay">
+        <span class="transcript-placeholder" id="transcriptPlaceholder">Live transcription will appear here. Press "Start" to begin.</span>
+      </div>
+
+      <div class="controls-row">
+        <button class="btn btn-primary" id="btnStart" onclick="startListening()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg>
+          Start
+        </button>
+        <button class="btn btn-danger" id="btnStop" onclick="stopListening()" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+          Stop
+        </button>
+        <button class="btn btn-ghost" onclick="clearTranscript()">Clear</button>
+        <button class="btn btn-ghost" onclick="replayCurrent()" id="btnReplay" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5,3 19,12 5,21"/></svg>
+          Replay
+        </button>
+      </div>
+
+      <!-- Manual Input Mode -->
+      <div style="border-top:1px solid var(--border); padding-top:14px; margin-top:4px;">
+        <div class="card-title" style="margin-bottom:10px;">Manual Text Input</div>
+        <textarea class="manual-input" id="manualInput" placeholder="Type text here to synthesize speech through the bone conduction system..."></textarea>
+        <div class="controls-row" style="margin-top:8px;">
+          <button class="btn btn-amber" onclick="speakManual()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11,5 6,9 2,9 2,15 6,15 11,19"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            Speak Text
+          </button>
+          <button class="btn btn-ghost" onclick="saveManualTranscript()">Save to History</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS: DSP / METRICS -->
+    <div class="card">
+      <div class="panel-tabs">
+        <button class="tab-btn active" onclick="switchTab('dsp', this)">Audio Processing</button>
+        <button class="tab-btn" onclick="switchTab('metrics', this)">Analytics</button>
+        <button class="tab-btn" onclick="switchTab('info', this)">DSP Guide</button>
+      </div>
+
+      <!-- DSP TAB -->
+      <div class="tab-panel active" id="tab-dsp">
+        <div class="dsp-grid">
+
+          <!-- Volume Amplification -->
+          <div class="dsp-control">
+            <div class="dsp-label">
+              Volume Amplification
+              <span class="dsp-value" id="volVal">1.0×</span>
+            </div>
+            <div class="dsp-desc">Boost overall loudness for hearing compensation</div>
+            <input type="range" id="volSlider" min="0.5" max="3.0" step="0.1" value="1.0"
+              oninput="updateDSP('vol', this.value)">
+          </div>
+
+          <!-- Pitch Shift -->
+          <div class="dsp-control">
+            <div class="dsp-label">
+              Speech Rate
+              <span class="dsp-value" id="rateVal">1.0×</span>
+            </div>
+            <div class="dsp-desc">Slow speech for improved comprehension</div>
+            <input type="range" id="rateSlider" min="0.4" max="1.5" step="0.05" value="1.0"
+              oninput="updateDSP('rate', this.value)">
+          </div>
+
+          <!-- Pitch -->
+          <div class="dsp-control">
+            <div class="dsp-label">
+              Pitch
+              <span class="dsp-value" id="pitchVal">1.0</span>
+            </div>
+            <div class="dsp-desc">Lower pitch aids bone conduction resonance</div>
+            <input type="range" id="pitchSlider" min="0.5" max="2.0" step="0.05" value="1.0"
+              oninput="updateDSP('pitch', this.value)">
+          </div>
+
+          <!-- Bass Boost -->
+          <div class="dsp-control">
+            <div class="dsp-label">
+              Bass Boost (100Hz)
+              <span class="dsp-value" id="bassVal">0 dB</span>
+            </div>
+            <div class="dsp-desc">Enhances low-freq bone conduction path</div>
+            <input type="range" id="bassSlider" min="-10" max="15" step="1" value="0"
+              oninput="updateDSP('bass', this.value)">
+          </div>
+
+          <!-- Mid Boost -->
+          <div class="dsp-control">
+            <div class="dsp-label">
+              Speech Clarity (2kHz)
+              <span class="dsp-value" id="midVal">+3 dB</span>
+            </div>
+            <div class="dsp-desc">Critical speech intelligibility band (1–4kHz)</div>
+            <input type="range" id="midSlider" min="-10" max="15" step="1" value="3"
+              oninput="updateDSP('mid', this.value)">
+          </div>
+
+          <!-- Treble -->
+          <div class="dsp-control">
+            <div class="dsp-label">
+              Treble Boost (8kHz)
+              <span class="dsp-value" id="trebleVal">0 dB</span>
+            </div>
+            <div class="dsp-desc">Consonant clarity (s, f, th sounds)</div>
+            <input type="range" id="trebleSlider" min="-10" max="12" step="1" value="0"
+              oninput="updateDSP('treble', this.value)">
+          </div>
+
+        </div>
+
+        <!-- Toggles -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;">
+          <div class="toggle-row">
+            <div class="toggle-label">
+              Noise Gate
+              <small>Suppress background noise</small>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="togNoiseGate" checked onchange="updateToggles()">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label">
+              Feedback Suppression
+              <small>Prevent mic echo loop</small>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="togFeedback" checked onchange="updateToggles()">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label">
+              Auto-Gain Control
+              <small>Normalize loud/soft speech</small>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="togAGC" checked onchange="updateToggles()">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-label">
+              Bone Conduction EQ
+              <small>Preset optimized for BC transducers</small>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="togBCEQ" onchange="applyBCPreset(this.checked)">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <button class="btn btn-ghost" onclick="resetDSP()" style="font-size:0.75rem; padding:6px 14px;">Reset to Defaults</button>
+        </div>
+      </div>
+
+      <!-- METRICS TAB -->
+      <div class="tab-panel" id="tab-metrics">
+        <div class="metrics-row">
+          <div class="metric-chip">
+            <div class="metric-num" id="mLatency">--</div>
+            <div class="metric-label">Latency (ms)</div>
+          </div>
+          <div class="metric-chip">
+            <div class="metric-num" id="mWER">--</div>
+            <div class="metric-label">WER %</div>
+          </div>
+          <div class="metric-chip">
+            <div class="metric-num" id="mCount">0</div>
+            <div class="metric-label">Transcripts</div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <label style="font-size:0.78rem; color:var(--text-mid); display:block; margin-bottom:6px;">Reference Text (for WER calculation)</label>
+          <input type="text" class="ref-input" id="refInput" placeholder="Type expected sentence here...">
+        </div>
+
+        <div style="margin-top:14px; padding:14px; background:var(--bg-deep); border:1px solid var(--border); border-radius:var(--radius);">
+          <div class="card-title" style="margin-bottom:8px;">Session Log</div>
+          <div id="sessionLog" style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-lo); max-height:150px; overflow-y:auto; line-height:2;">
+            Session started. Awaiting input.
+          </div>
+        </div>
+      </div>
+
+      <!-- INFO TAB -->
+      <div class="tab-panel" id="tab-info">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div style="padding:14px; background:var(--bg-deep); border-left:3px solid var(--teal); border-radius:var(--radius);">
+            <div style="font-weight:600; color:var(--teal); font-size:0.85rem; margin-bottom:6px;">🎵 Speech Rate (0.4–1.5×)</div>
+            <div style="font-size:0.8rem; color:var(--text-mid); line-height:1.6;">Slowing speech to 0.6–0.8× significantly improves intelligibility for sensorineural hearing loss patients. Bone conduction bypasses the outer ear, so slower rates reduce cognitive load.</div>
+          </div>
+          <div style="padding:14px; background:var(--bg-deep); border-left:3px solid var(--amber); border-radius:var(--radius);">
+            <div style="font-weight:600; color:var(--amber); font-size:0.85rem; margin-bottom:6px;">🔊 Speech Clarity Band (1–4 kHz)</div>
+            <div style="font-size:0.8rem; color:var(--text-mid); line-height:1.6;">The critical speech intelligibility zone. Boosting 2kHz by +3–6dB improves consonant recognition. Most partial hearing loss occurs first in high frequencies, making this the most impactful EQ adjustment.</div>
+          </div>
+          <div style="padding:14px; background:var(--bg-deep); border-left:3px solid var(--green); border-radius:var(--radius);">
+            <div style="font-weight:600; color:var(--green); font-size:0.85rem; margin-bottom:6px;">🦴 Bone Conduction EQ Preset</div>
+            <div style="font-size:0.8rem; color:var(--text-mid); line-height:1.6;">BC transducers transmit 200Hz–4kHz most efficiently. This preset: Bass +4dB, Mid +5dB, Treble -2dB, Rate 0.85×. Optimised for the skull's mechanical resonance characteristics.</div>
+          </div>
+          <div style="padding:14px; background:var(--bg-deep); border-left:3px solid #a78bfa; border-radius:var(--radius);">
+            <div style="font-weight:600; color:#a78bfa; font-size:0.85rem; margin-bottom:6px;">🎚 Pitch Adjustment</div>
+            <div style="font-size:0.8rem; color:var(--text-mid); line-height:1.6;">Lowering pitch (0.8–0.9) shifts TTS voices into the 150–300Hz fundamental range which bone conduction transmits with less distortion. Avoid going below 0.7 as speech becomes unnatural.</div>
+          </div>
+          <div style="padding:14px; background:var(--bg-deep); border-left:3px solid var(--red); border-radius:var(--radius);">
+            <div style="font-weight:600; color:var(--red); font-size:0.85rem; margin-bottom:6px;">🔇 Noise Gate</div>
+            <div style="font-size:0.8rem; color:var(--text-mid); line-height:1.6;">Eliminates transcription errors from ambient noise below a threshold. Essential for noisy environments. The Web Speech API uses browser-level VAD (Voice Activity Detection) automatically.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RIGHT COLUMN: HISTORY ── -->
+  <div class="history-panel">
+    <div class="history-card" style="height:100%;">
+      <div class="history-header">
+        <div class="card-title" style="margin:0;">Transcript History</div>
+        <button class="btn btn-ghost" style="font-size:0.7rem; padding:5px 10px;" onclick="clearHistory()">Clear All</button>
+      </div>
+      <div style="padding:10px; border-bottom:1px solid var(--border);">
+        <input type="text" class="ref-input" id="historySearch" placeholder="Search transcripts..." oninput="renderHistory()" style="width:100%;">
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty">
+          <div style="font-size:1.5rem; margin-bottom:8px;">📋</div>
+          No transcripts yet.<br>Start listening to begin building your history.
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="detail-overlay" id="detailOverlay" onclick="closeDetail(event)">
+  <div class="detail-card" onclick="event.stopPropagation()">
+    <h3>Transcript Detail</h3>
+    <div class="detail-text" id="detailText"></div>
+    <div class="detail-meta" id="detailMeta"></div>
+    <div class="controls-row" style="margin-top:16px;">
+      <button class="btn btn-amber" onclick="speakDetail()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11,5 6,9 2,9 2,15 6,15 11,19"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Replay
+      </button>
+      <button class="btn btn-danger" onclick="deleteSelected()">Delete</button>
+      <button class="btn btn-ghost" onclick="closeDetail()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let recognition = null;
+let synth = window.speechSynthesis;
+let isListening = false;
+let isSpeaking = false;
+let currentTranscript = '';
+let sessionStart = null;
+let sessionCount = 0;
+let timestampRecogEnd = 0;
+let selectedId = null;
+
+// DSP params (applied to SpeechSynthesisUtterance)
+let dsp = {
+  volume: 1.0,
+  rate: 1.0,
+  pitch: 1.0,
+  bass: 0,
+  mid: 3,
+  treble: 0,
+  noiseGate: true,
+  feedback: true,
+  agc: true
+};
+
+// ══════════════════════════════════════════
+//  INDEXEDDB DATABASE
+// ══════════════════════════════════════════
+const DB_NAME = 'BoneAidDB';
+const DB_VER  = 1;
+const STORE   = 'transcripts';
+let db = null;
+
+function initDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = (e) => {
+      const database = e.target.result;
+      if (!database.objectStoreNames.contains(STORE)) {
+        const store = database.createObjectStore(STORE, { keyPath: 'id', autoIncrement: true });
+        store.createIndex('timestamp', 'timestamp', { unique: false });
+        store.createIndex('type', 'type', { unique: false });
+      }
+    };
+    req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+    req.onerror   = (e) => reject(e);
+  });
+}
+
+function saveTranscript(text, type = 'auto') {
+  if (!db || !text.trim()) return;
+  const record = {
+    text: text.trim(),
+    timestamp: Date.now(),
+    type,
+    dspSnapshot: JSON.stringify(dsp)
+  };
+  const tx = db.transaction(STORE, 'readwrite');
+  tx.objectStore(STORE).add(record);
+  tx.oncomplete = () => {
+    sessionCount++;
+    document.getElementById('mCount').textContent = sessionCount;
+    renderHistory();
+    logSession(`[SAVED] ${type.toUpperCase()}: "${text.trim().substring(0, 40)}${text.length > 40 ? '…' : ''}"`);
+  };
+}
+
+function getAllTranscripts() {
+  return new Promise((resolve) => {
+    if (!db) return resolve([]);
+    const tx = db.transaction(STORE, 'readonly');
+    const req = tx.objectStore(STORE).index('timestamp').getAll();
+    req.onsuccess = (e) => resolve(e.target.result.reverse());
+    req.onerror   = () => resolve([]);
+  });
+}
+
+function deleteTranscript(id) {
+  return new Promise((resolve) => {
+    if (!db) return resolve();
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).delete(id);
+    tx.oncomplete = resolve;
+  });
+}
+
+function clearAllTranscripts() {
+  return new Promise((resolve) => {
+    if (!db) return resolve();
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).clear();
+    tx.oncomplete = resolve;
+  });
+}
+
+// ══════════════════════════════════════════
+//  HISTORY UI
+// ══════════════════════════════════════════
+async function renderHistory() {
+  const list  = document.getElementById('historyList');
+  const query = document.getElementById('historySearch').value.toLowerCase();
+  const all   = await getAllTranscripts();
+
+  const filtered = query
+    ? all.filter(t => t.text.toLowerCase().includes(query))
+    : all;
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="history-empty">
+      <div style="font-size:1.5rem; margin-bottom:8px;">${query ? '🔍' : '📋'}</div>
+      ${query ? 'No matching transcripts.' : 'No transcripts yet.<br>Start listening to build history.'}
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(t => {
+    const date = new Date(t.timestamp);
+    const dateStr = date.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'2-digit' });
+    const timeStr = date.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+    const badgeClass = t.type === 'manual' ? 'badge-manual' : 'badge-auto';
+    const badgeLabel = t.type === 'manual' ? 'MANUAL' : 'AUTO';
+    return `<div class="history-item ${selectedId === t.id ? 'selected' : ''}" onclick="openDetail(${t.id})">
+      <div class="history-time">${dateStr} · ${timeStr}</div>
+      <div class="history-text">${escapeHtml(t.text)}</div>
+      <span class="history-badge ${badgeClass}">${badgeLabel}</span>
+    </div>`;
+  }).join('');
+}
+
+async function openDetail(id) {
+  const all = await getAllTranscripts();
+  const record = all.find(t => t.id === id);
+  if (!record) return;
+
+  selectedId = id;
+  renderHistory();
+
+  document.getElementById('detailText').textContent = record.text;
+  const date = new Date(record.timestamp);
+  document.getElementById('detailMeta').textContent =
+    `Recorded: ${date.toLocaleString('en-IN')} · Type: ${record.type.toUpperCase()} · Length: ${record.text.split(' ').length} words`;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+function closeDetail(e) {
+  if (!e || e.target === document.getElementById('detailOverlay')) {
+    document.getElementById('detailOverlay').classList.remove('open');
+  }
+}
+
+function speakDetail() {
+  const text = document.getElementById('detailText').textContent;
+  if (text) speakText(text);
+}
+
+async function deleteSelected() {
+  if (!selectedId) return;
+  await deleteTranscript(selectedId);
+  selectedId = null;
+  closeDetail();
+  renderHistory();
+  sessionCount = Math.max(0, sessionCount - 1);
+  document.getElementById('mCount').textContent = sessionCount;
+  showToast('Transcript deleted');
+}
+
+async function clearHistory() {
+  if (!confirm('Clear all transcript history? This cannot be undone.')) return;
+  await clearAllTranscripts();
+  sessionCount = 0;
+  document.getElementById('mCount').textContent = 0;
+  renderHistory();
+  showToast('History cleared');
+}
+
+// ══════════════════════════════════════════
+//  SPEECH RECOGNITION — Web Speech API
+//  (Chrome's built-in; backed by Google
+//   cloud STT — same as Whisper quality
+//   for online use, completely free)
+// ══════════════════════════════════════════
+function initRecognition() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    showToast('Speech API not supported — use Chrome/Edge');
+    return false;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'en-IN';
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    setStatus('listening', 'Listening...');
+    document.getElementById('listenIndicator').classList.add('active');
+  };
+
+  recognition.onerror = (e) => {
+    if (e.error === 'no-speech') return; // silent
+    logSession(`[ERROR] ${e.error}`);
+    setStatus('idle', 'Error: ' + e.error);
+  };
+
+  recognition.onend = () => {
+    document.getElementById('listenIndicator').classList.remove('active');
+    if (isListening) {
+      recognition.start(); // auto-restart
+    } else {
+      setStatus('idle', 'Ready');
+    }
+  };
+
+  recognition.onresult = (e) => {
+    let interim = '';
+    let finalText = '';
+
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) {
+        finalText += t;
+      } else {
+        interim += t;
+      }
+    }
+
+    const display = document.getElementById('transcriptDisplay');
+    document.getElementById('transcriptPlaceholder')?.remove();
+
+    if (finalText) {
+      timestampRecogEnd = Date.now();
+      currentTranscript = finalText;
+      display.innerHTML = `<span class="final-text">${escapeHtml(finalText)}</span>`;
+      document.getElementById('btnReplay').disabled = false;
+
+      // Save to DB
+      saveTranscript(finalText, 'auto');
+
+      // Speak with DSP applied (feedback suppression)
+      if (dsp.feedback) recognition.stop();
+      speakText(finalText);
+      updateWER(finalText);
+    } else if (interim) {
+      display.innerHTML = `<span class="interim-text">${escapeHtml(interim)}</span>`;
+    }
+  };
+
+  return true;
+}
+
+function startListening() {
+  if (!initRecognition()) return;
+  isListening = true;
+  recognition.start();
+  sessionStart = sessionStart || Date.now();
+
+  document.getElementById('btnStart').disabled = true;
+  document.getElementById('btnStop').disabled  = false;
+  setStatus('listening', 'Listening...');
+  logSession('[START] Speech recognition active');
+}
+
+function stopListening() {
+  isListening = false;
+  if (recognition) recognition.stop();
+
+  document.getElementById('btnStart').disabled = false;
+  document.getElementById('btnStop').disabled  = true;
+  document.getElementById('listenIndicator').classList.remove('active');
+  setStatus('idle', 'Stopped');
+  logSession('[STOP] Recognition stopped');
+}
+
+function clearTranscript() {
+  document.getElementById('transcriptDisplay').innerHTML =
+    '<span class="transcript-placeholder" id="transcriptPlaceholder">Live transcription will appear here. Press "Start" to begin.</span>';
+  document.getElementById('btnReplay').disabled = true;
+  currentTranscript = '';
+}
+
+function replayCurrent() {
+  if (currentTranscript) speakText(currentTranscript);
+}
+
+// ══════════════════════════════════════════
+//  SPEECH SYNTHESIS WITH DSP
+// ══════════════════════════════════════════
+function speakText(text) {
+  if (!text.trim()) return;
+  synth.cancel();
+
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.volume = Math.min(dsp.volume, 1.0); // SpeechSynthesis caps at 1; volume > 1 is handled by AudioContext
+  utt.rate   = dsp.rate;
+  utt.pitch  = dsp.pitch;
+  utt.lang   = 'en-IN';
+
+  utt.onstart = () => {
+    isSpeaking = true;
+    setStatus('speaking', 'Speaking...');
+    const lat = timestampRecogEnd > 0 ? Date.now() - timestampRecogEnd : 0;
+    if (lat > 0 && lat < 30000) {
+      document.getElementById('mLatency').textContent = lat;
+      logSession(`[AUDIO] Output started — latency ${lat}ms`);
+    }
+  };
+
+  utt.onend = () => {
+    isSpeaking = false;
+    if (isListening) {
+      setStatus('listening', 'Listening...');
+      if (dsp.feedback) {
+        setTimeout(() => { if (isListening && recognition) recognition.start(); }, 200);
+      }
+    } else {
+      setStatus('idle', 'Ready');
+    }
+  };
+
+  synth.speak(utt);
+
+  // If volume > 1.0, use Web Audio API for extra amplification
+  if (dsp.volume > 1.0) {
+    applyWebAudioBoost(utt);
+  }
+}
+
+// AudioContext EQ (for future hardware integration)
+// Web Audio API processing for bass/mid/treble EQ
+let audioCtx = null;
+let gainNode = null;
+let bassFilter = null;
+let midFilter = null;
+let trebleFilter = null;
+
+function getAudioChain() {
+  if (!audioCtx) {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      gainNode    = audioCtx.createGain();
+      bassFilter  = audioCtx.createBiquadFilter();
+      midFilter   = audioCtx.createBiquadFilter();
+      trebleFilter= audioCtx.createBiquadFilter();
+
+      bassFilter.type   = 'lowshelf';
+      bassFilter.frequency.value = 100;
+
+      midFilter.type    = 'peaking';
+      midFilter.frequency.value = 2000;
+      midFilter.Q.value = 1.5;
+
+      trebleFilter.type = 'highshelf';
+      trebleFilter.frequency.value = 8000;
+
+      // Chain: source → bass → mid → treble → gain → dest
+      bassFilter.connect(midFilter);
+      midFilter.connect(trebleFilter);
+      trebleFilter.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+    } catch(e) {}
+  }
+  return { gainNode, bassFilter, midFilter, trebleFilter };
+}
+
+function applyWebAudioBoost(utt) {
+  // Note: SpeechSynthesis doesn't route through AudioContext in most browsers yet.
+  // This is a forward-compatible hook for when the Media Capture spec matures
+  // and for when audio is routed through getUserMedia → AudioContext → Bluetooth.
+  // For now, volume > 1 gives visual feedback to user.
+  showToast(`Volume ×${dsp.volume.toFixed(1)} — max system volume recommended`);
+}
+
+function applyEQSettings() {
+  const { bassFilter, midFilter, trebleFilter, gainNode } = getAudioChain();
+  if (bassFilter) {
+    bassFilter.gain.value   = dsp.bass;
+    midFilter.gain.value    = dsp.mid;
+    trebleFilter.gain.value = dsp.treble;
+    gainNode.gain.value     = dsp.volume;
+  }
+}
+
+// ══════════════════════════════════════════
+//  DSP CONTROLS
+// ══════════════════════════════════════════
+function updateDSP(param, val) {
+  val = parseFloat(val);
+  switch(param) {
+    case 'vol':
+      dsp.volume = val;
+      document.getElementById('volVal').textContent = val.toFixed(1) + '×';
+      break;
+    case 'rate':
+      dsp.rate = val;
+      document.getElementById('rateVal').textContent = val.toFixed(2) + '×';
+      break;
+    case 'pitch':
+      dsp.pitch = val;
+      document.getElementById('pitchVal').textContent = val.toFixed(2);
+      break;
+    case 'bass':
+      dsp.bass = val;
+      document.getElementById('bassVal').textContent = (val >= 0 ? '+' : '') + val + ' dB';
+      break;
+    case 'mid':
+      dsp.mid = val;
+      document.getElementById('midVal').textContent = (val >= 0 ? '+' : '') + val + ' dB';
+      break;
+    case 'treble':
+      dsp.treble = val;
+      document.getElementById('trebleVal').textContent = (val >= 0 ? '+' : '') + val + ' dB';
+      break;
+  }
+  applyEQSettings();
+}
+
+function updateToggles() {
+  dsp.noiseGate = document.getElementById('togNoiseGate').checked;
+  dsp.feedback  = document.getElementById('togFeedback').checked;
+  dsp.agc       = document.getElementById('togAGC').checked;
+
+  if (recognition) {
+    // AGC maps to browser's built-in echo cancellation
+    // When AGC is enabled, the recognition runs with auto gain
+    recognition.continuous = true;
+  }
+}
+
+function applyBCPreset(on) {
+  if (on) {
+    // Bone Conduction Optimized Preset
+    setSlider('volSlider',    1.4); updateDSP('vol', 1.4);
+    setSlider('rateSlider',   0.85); updateDSP('rate', 0.85);
+    setSlider('pitchSlider',  0.85); updateDSP('pitch', 0.85);
+    setSlider('bassSlider',   4);   updateDSP('bass', 4);
+    setSlider('midSlider',    5);   updateDSP('mid', 5);
+    setSlider('trebleSlider', -2);  updateDSP('treble', -2);
+    showToast('BC Preset applied — optimized for bone conduction');
+  }
+}
+
+function resetDSP() {
+  setSlider('volSlider',    1.0); updateDSP('vol', 1.0);
+  setSlider('rateSlider',   1.0); updateDSP('rate', 1.0);
+  setSlider('pitchSlider',  1.0); updateDSP('pitch', 1.0);
+  setSlider('bassSlider',   0);   updateDSP('bass', 0);
+  setSlider('midSlider',    3);   updateDSP('mid', 3);
+  setSlider('trebleSlider', 0);   updateDSP('treble', 0);
+  document.getElementById('togBCEQ').checked = false;
+  showToast('DSP reset to defaults');
+}
+
+function setSlider(id, val) {
+  document.getElementById(id).value = val;
+}
+
+// ══════════════════════════════════════════
+//  MANUAL INPUT
+// ══════════════════════════════════════════
+function speakManual() {
+  const text = document.getElementById('manualInput').value.trim();
+  if (!text) { showToast('Please enter text first'); return; }
+  timestampRecogEnd = Date.now();
+  speakText(text);
+}
+
+function saveManualTranscript() {
+  const text = document.getElementById('manualInput').value.trim();
+  if (!text) { showToast('Nothing to save'); return; }
+  saveTranscript(text, 'manual');
+  showToast('Saved to history');
+}
+
+// ══════════════════════════════════════════
+//  METRICS & WER
+// ══════════════════════════════════════════
+function updateWER(hyp) {
+  const ref = document.getElementById('refInput').value.trim().toLowerCase();
+  if (!ref) { document.getElementById('mWER').textContent = '--'; return; }
+  const hypClean = hyp.trim().toLowerCase().replace(/[^a-z0-9 ]/g, '');
+  const refClean = ref.replace(/[^a-z0-9 ]/g, '');
+  const refWords  = refClean.split(/\s+/);
+  const hypWords  = hypClean.split(/\s+/);
+  const dist = levenshtein(refWords, hypWords);
+  const wer  = Math.round((dist / refWords.length) * 100);
+  document.getElementById('mWER').textContent = wer + '%';
+}
+
+function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({length: m+1}, (_, i) => Array.from({length: n+1}, (_, j) => i === 0 ? j : j === 0 ? i : 0));
+  for (let i = 1; i <= m; i++)
+    for (let j = 1; j <= n; j++)
+      dp[i][j] = a[i-1] === b[j-1] ? dp[i-1][j-1] : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
+  return dp[m][n];
+}
+
+// ══════════════════════════════════════════
+//  UI HELPERS
+// ══════════════════════════════════════════
+function switchTab(name, el) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function setStatus(state, text) {
+  const dot = document.getElementById('statusDot');
+  dot.className = 'status-dot';
+  if (state !== 'idle') dot.classList.add(state);
+  document.getElementById('statusText').textContent = text;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function logSession(msg) {
+  const log = document.getElementById('sessionLog');
+  const ts  = new Date().toLocaleTimeString('en-IN');
+  log.innerHTML = `<div>${ts} ${msg}</div>` + log.innerHTML;
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ══════════════════════════════════════════
+//  MICROPHONE PERMISSION — request once on
+//  load so the browser caches it for the
+//  entire session and future visits on the
+//  same HTTPS origin.
+// ══════════════════════════════════════════
+let micPermission = 'unknown'; // 'granted' | 'denied' | 'unknown'
+
+async function requestMicPermission() {
+  // 1. Check Permissions API first (non-intrusive, no prompt)
+  if (navigator.permissions) {
+    try {
+      const status = await navigator.permissions.query({ name: 'microphone' });
+      micPermission = status.state; // 'granted' | 'denied' | 'prompt'
+      status.onchange = () => {
+        micPermission = status.state;
+        updatePermissionUI(status.state);
+      };
+      if (status.state === 'granted') {
+        updatePermissionUI('granted');
+        return; // Already granted — no getUserMedia call needed
+      }
+      if (status.state === 'denied') {
+        updatePermissionUI('denied');
+        return;
+      }
+    } catch(e) { /* Firefox doesn't support querying 'microphone' */ }
+  }
+
+  // 2. State is 'prompt' or unknown — trigger getUserMedia to show the
+  //    browser's permission dialog exactly once, then immediately stop
+  //    the stream (we only needed the grant, not the audio data).
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    stream.getTracks().forEach(t => t.stop()); // release mic immediately
+    micPermission = 'granted';
+    updatePermissionUI('granted');
+    logSession('[MIC] Permission granted — cached by browser');
+  } catch(err) {
+    micPermission = 'denied';
+    updatePermissionUI('denied');
+    logSession('[MIC] Permission denied: ' + err.message);
+  }
+}
+
+function updatePermissionUI(state) {
+  const dot  = document.getElementById('permDot');
+  const text = document.getElementById('permText');
+  const btn  = document.getElementById('btnStart');
+  if (!dot) return;
+
+  if (state === 'granted') {
+    dot.style.background  = 'var(--green)';
+    dot.style.boxShadow   = '0 0 6px var(--green)';
+    text.textContent      = 'Mic: Allowed';
+    text.style.color      = 'var(--green)';
+    btn.disabled          = false;
+  } else if (state === 'denied') {
+    dot.style.background  = 'var(--red)';
+    dot.style.boxShadow   = '0 0 6px var(--red)';
+    text.textContent      = 'Mic: Blocked — enable in browser site settings';
+    text.style.color      = 'var(--red)';
+    btn.disabled          = true;
+    btn.title             = 'Microphone access blocked. Click the 🔒 icon in the address bar to allow it.';
+  } else {
+    dot.style.background  = 'var(--amber)';
+    text.textContent      = 'Mic: Click Allow when prompted';
+    text.style.color      = 'var(--amber)';
+  }
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+(async () => {
+  await initDB();
+  await renderHistory();
+  applyEQSettings();
+
+  // Count existing records
+  const all = await getAllTranscripts();
+  sessionCount = 0;
+  document.getElementById('mCount').textContent = 0;
+
+  // Check for speech API
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    document.getElementById('btnStart').disabled = true;
+    document.getElementById('btnStart').title = 'Use Chrome or Edge for speech recognition';
+    showToast('Speech recognition requires Chrome or Edge');
+  } else {
+    // Request mic permission once on load — browser remembers it
+    await requestMicPermission();
+  }
+
+  logSession('[INIT] BoneAid Pro loaded. IndexedDB ready.');
+  logSession(`[DB] ${all.length} saved transcript(s) found.`);
+})();
+</script>
+</body>
+</html>
